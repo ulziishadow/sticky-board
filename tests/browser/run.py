@@ -29,7 +29,7 @@ ORDER = [
     "e2e", "keys", "features", "folder", "links", "links_frame", "theme", "history",
     "search_frames", "search_map", "privacy_lists", "select", "formula", "paste", "fill",
     "framecolor", "grip", "card", "more", "pend", "mouse", "text", "doc", "docpages", "feat3",
-    "tablenav", "template", "sticker",
+    "tablenav", "template", "sticker", "maps",
 ]
 
 GREEN, RED, DIM, BOLD, RESET = "\033[32m", "\033[31m", "\033[2m", "\033[1m", "\033[0m"

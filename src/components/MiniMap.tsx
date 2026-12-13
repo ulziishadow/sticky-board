@@ -23,7 +23,7 @@ interface Shape {
 }
 
 /** Газрын зураг дээрх төрөл (CSS: .mini-shape.k-*) */
-const MINI: Record<string, string> = { days: "day", tags: "tag", notes: "note", tables: "table", docs: "doc", texts: "text", stickers: "sticker", folders: "folder", frames: "frame", card: "card" };
+const MINI: Record<string, string> = { days: "day", tags: "tag", notes: "note", tables: "table", docs: "doc", texts: "text", stickers: "sticker", maps: "map", folders: "folder", frames: "frame", card: "card" };
 
 const W = 232;
 const H = 156;

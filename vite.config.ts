@@ -18,6 +18,8 @@ export default defineConfig({
     target: "safari15",
     minify: !process.env.TAURI_ENV_DEBUG,
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
+    // Апп локал файлаас ачаалагдана: үндсэн хэсэг 500 KB-аас бага зэрэг том байхад асуудалгүй
+    chunkSizeWarningLimit: 800,
   },
   test: {
     environment: "node",

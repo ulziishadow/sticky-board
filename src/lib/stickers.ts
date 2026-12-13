@@ -147,7 +147,7 @@ const travel: StickerDef[] = [
   },
 ];
 
-/* ---------- Шинэ жилийн бэлэг ---------- */
+/* ---------- Бэлэг (төрсөн өдөр, шинэ жилд хуваарилна) ---------- */
 
 const gifts: StickerDef[] = [
   {
@@ -237,7 +237,7 @@ const gifts: StickerDef[] = [
   },
 ];
 
-/* ---------- Шинэ жилийн баяр ---------- */
+/* ---------- Шинэ жил ---------- */
 
 const party: StickerDef[] = [
   {
@@ -402,11 +402,188 @@ const marks: StickerDef[] = [
   },
 ];
 
+/* ---------- Төрсөн өдөр ---------- */
+
+const birthday: StickerDef[] = [
+  {
+    id: "cake",
+    name: "Бялуу",
+    svg: `<ellipse cx="50" cy="87" rx="42" ry="6" fill="#e2e8f0"/>
+<rect x="14" y="56" width="72" height="31" rx="7" fill="#f9a8d4"/>
+<path d="M60 56H79A7 7 0 0 1 86 63V80A7 7 0 0 1 79 87H60Z" fill="#f472b6"/>
+<path d="M14 62Q14 56 20 56H80Q86 56 86 62V65Q82 71 78 65Q74 72 69 65Q65 71 60 65Q56 73 51 65Q47 71 42 65Q38 73 33 65Q29 71 24 65Q20 72 14 66Z" fill="#fff"/>
+<g fill="#fde047"><circle cx="24" cy="78" r="2.4"/><circle cx="38" cy="80" r="2.4"/><circle cx="52" cy="78" r="2.4"/><circle cx="66" cy="80" r="2.4"/><circle cx="78" cy="77" r="2.4"/></g>
+<rect x="27" y="36" width="46" height="23" rx="6" fill="#fbcfe8"/>
+<path d="M27 42Q27 36 33 36H67Q73 36 73 42V44Q70 49 66 44Q62 50 58 44Q54 49 50 44Q46 50 42 44Q38 49 34 44Q30 50 27 45Z" fill="#fff"/>
+<g><rect x="36" y="22" width="5" height="15" rx="1.5" fill="#60a5fa"/><rect x="47.5" y="20" width="5" height="17" rx="1.5" fill="#4ade80"/><rect x="59" y="22" width="5" height="15" rx="1.5" fill="#f87171"/></g>
+<g><path d="M38.5 21C35 17 37 12 38.5 9C40 12 42 17 38.5 21Z" fill="#fb923c"/><path d="M50 19C46.5 15 48.5 10 50 7C51.5 10 53.5 15 50 19Z" fill="#fb923c"/><path d="M61.5 21C58 17 60 12 61.5 9C63 12 65 17 61.5 21Z" fill="#fb923c"/></g>
+<g fill="#fde047"><circle cx="38.5" cy="17" r="1.8"/><circle cx="50" cy="15" r="1.8"/><circle cx="61.5" cy="17" r="1.8"/></g>`,
+  },
+  {
+    id: "balloons",
+    name: "Бөмбөлөг",
+    svg: `<path d="M34 60Q38 78 50 93M66 56Q61 76 50 93M50 66Q47 80 50 93" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+<ellipse cx="33" cy="37" rx="18" ry="22" fill="#ef4444"/><path d="M31 58H35L33 62Z" fill="#dc2626"/>
+<ellipse cx="67" cy="33" rx="18" ry="22" fill="#3b82f6"/><path d="M65 54H69L67 58Z" fill="#2563eb"/>
+<ellipse cx="50" cy="45" rx="17" ry="21" fill="#facc15"/><path d="M48 65H52L50 69Z" fill="#eab308"/>
+<g fill="#fff" opacity="0.55"><ellipse cx="26" cy="28" rx="4" ry="7" transform="rotate(20 26 28)"/><ellipse cx="60" cy="24" rx="4" ry="7" transform="rotate(20 60 24)"/><ellipse cx="44" cy="37" rx="3.5" ry="6" transform="rotate(20 44 37)"/></g>`,
+  },
+  {
+    id: "party-hat",
+    name: "Баярын малгай",
+    svg: `<path d="M50 12L80 84Q50 94 20 84Z" fill="#a855f7"/>
+<path d="M41.1 33.4H58.9L62.9 43H37.1Z" fill="#facc15"/><path d="M32.3 54.6H67.7L71.9 64.6H28.1Z" fill="#facc15"/>
+<g fill="#f9a8d4"><circle cx="50" cy="26" r="2.6"/><circle cx="44" cy="49" r="2.6"/><circle cx="57" cy="49" r="2.6"/><circle cx="40" cy="73" r="2.6"/><circle cx="60" cy="74" r="2.6"/></g>
+<path d="M50 12L80 84Q66 89 50 90Z" fill="#000" opacity="0.12"/>
+<path d="M18 83Q50 95 82 83Q85 89 79 92Q50 102 21 92Q15 89 18 83Z" fill="#f472b6"/>
+<circle cx="50" cy="11" r="8" fill="#f472b6"/><circle cx="47" cy="8" r="2.5" fill="#fbcfe8"/>`,
+  },
+  {
+    id: "popper",
+    name: "Конфетти",
+    svg: `<path d="M10 92L26 56L46 76Z" fill="#f59e0b"/>
+<path d="M18 74L35 66L39 70L15 81Z" fill="#fde68a"/><path d="M13 86L42 73L44 75L11 90Z" fill="#fde68a" opacity="0.8"/>
+<ellipse cx="36" cy="66" rx="5" ry="14" fill="#d97706" transform="rotate(45 36 66)"/>
+<path d="M42 56C48 40 58 50 62 34S78 26 80 14" fill="none" stroke="#ec4899" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M48 66C60 60 64 70 76 62S88 60 92 52" fill="none" stroke="#3b82f6" stroke-width="3.2" stroke-linecap="round"/>
+<g><rect x="52" y="20" width="6" height="10" rx="1.5" fill="#22c55e" transform="rotate(25 55 25)"/><rect x="74" y="38" width="6" height="10" rx="1.5" fill="#ef4444" transform="rotate(-30 77 43)"/><rect x="62" y="50" width="5" height="9" rx="1.5" fill="#a855f7" transform="rotate(60 64 54)"/><rect x="36" y="38" width="5" height="9" rx="1.5" fill="#facc15" transform="rotate(-20 38 42)"/><circle cx="86" cy="30" r="3" fill="#f97316"/><circle cx="46" cy="24" r="2.6" fill="#3b82f6"/><circle cx="84" cy="74" r="2.6" fill="#22c55e"/></g>
+<polygon points="${star(68, 18, 6, 2.6)}" fill="#fbbf24"/>`,
+  },
+  {
+    id: "cupcake",
+    name: "Кэкс",
+    svg: `<path d="M24 56H76L67 90H33Z" fill="#38bdf8"/>
+<path d="M37 56L41 90M50 56V90M63 56L59 90" stroke="#0ea5e9" stroke-width="2.6"/>
+<path d="M20 59C15 48 24 40 32 42C32 29 46 23 54 30C61 21 76 26 73 39C84 41 86 54 80 59Z" fill="#fbcfe8"/>
+<path d="M54 30C61 21 76 26 73 39C84 41 86 54 80 59H62C74 52 68 38 54 30Z" fill="#f9a8d4"/>
+<g><rect x="30" y="47" width="6" height="2.4" rx="1.2" fill="#3b82f6" transform="rotate(-30 33 48)"/><rect x="44" y="40" width="6" height="2.4" rx="1.2" fill="#facc15" transform="rotate(20 47 41)"/><rect x="58" y="46" width="6" height="2.4" rx="1.2" fill="#22c55e" transform="rotate(-50 61 47)"/><rect x="38" y="53" width="6" height="2.4" rx="1.2" fill="#ef4444" transform="rotate(40 41 54)"/><rect x="66" y="52" width="6" height="2.4" rx="1.2" fill="#a855f7" transform="rotate(10 69 53)"/></g>
+<path d="M57 22Q60 14 66 12" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round"/>
+<circle cx="56" cy="25" r="7" fill="#ef4444"/><circle cx="54" cy="23" r="2" fill="#fecaca"/>`,
+  },
+  {
+    id: "birthday",
+    name: "Төрсөн өдрийн мэнд",
+    svg: `<path d="M8 22Q50 38 92 22" fill="none" stroke="#a8a29e" stroke-width="1.6"/>
+<g><path d="M14 24L24 27L17 37Z" fill="#f472b6"/><path d="M31 29L42 31L35 42Z" fill="#facc15"/><path d="M49 31L60 31L54 43Z" fill="#60a5fa"/><path d="M67 30L78 28L72 41Z" fill="#4ade80"/><path d="M83 26L91 23L88 34Z" fill="#a855f7"/></g>
+<path d="M4 54L16 54L12 64L16 74L4 74Z" fill="#7e22ce"/><path d="M96 54L84 54L88 64L84 74L96 74Z" fill="#7e22ce"/>
+<path d="M12 46H88V72H12Z" fill="#a855f7"/>
+<path d="M12 72L18 78V72ZM88 72L82 78V72Z" fill="#581c87"/>
+<text x="50" y="63.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" textLength="70" lengthAdjust="spacingAndGlyphs" ${FONT}>Төрсөн өдрийн мэнд!</text>
+<g fill="#facc15"><circle cx="30" cy="84" r="2"/><circle cx="50" cy="88" r="2.2"/><circle cx="70" cy="84" r="2"/></g>`,
+  },
+];
+
+/* ---------- Цагаан сар ---------- */
+
+/** Нэг бууз */
+const buuz = (cx: number, cy: number) =>
+  `<path d="M${cx - 15} ${cy + 7}Q${cx - 17} ${cy - 8} ${cx} ${cy - 15}Q${cx + 17} ${cy - 8} ${cx + 15} ${cy + 7}Q${cx} ${cy + 15} ${cx - 15} ${cy + 7}Z" fill="#fefae0"/>
+<path d="M${cx} ${cy + 11}Q${cx + 12} ${cy + 10} ${cx + 15} ${cy + 7}Q${cx + 16} ${cy - 6} ${cx + 4} ${cy - 13}Q${cx + 11} ${cy - 2} ${cx} ${cy + 11}Z" fill="#efe3c0"/>
+<path d="M${cx} ${cy - 15}L${cx - 7} ${cy + 3}M${cx} ${cy - 15}L${cx} ${cy + 6}M${cx} ${cy - 15}L${cx + 7} ${cy + 3}" stroke="#e2cf9c" stroke-width="2" stroke-linecap="round"/>`;
+
+/** Нэг шагай */
+const shagai = (x: number, y: number, rot: number, fill: string, shade: string) =>
+  `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-15 -6C-15 -12 -9 -13 -4 -10C-1 -12 1 -12 4 -10C9 -13 15 -12 15 -6V6C15 12 9 13 4 10C1 12 -1 12 -4 10C-9 13 -15 12 -15 6Z" fill="${fill}"/><path d="M-15 2V6C-15 12 -9 13 -4 10C-1 12 1 12 4 10C9 13 15 12 15 6V2C12 8 -12 8 -15 2Z" fill="${shade}"/><path d="M-6 -3Q0 2 6 -3" fill="none" stroke="${shade}" stroke-width="2.2" stroke-linecap="round"/></g>`;
+
+const tsagaanSar: StickerDef[] = [
+  {
+    id: "ul-boov",
+    name: "Ул боов",
+    svg: `<ellipse cx="50" cy="89" rx="44" ry="7" fill="#dbeafe"/><ellipse cx="50" cy="87" rx="38" ry="5" fill="#eff6ff"/>
+${[0, 1, 2, 3, 4]
+  .map((i) => {
+    const y = 74 - i * 11;
+    return `<rect x="17" y="${y}" width="66" height="12" rx="6" fill="#e8c28a"/><rect x="17" y="${y + 7}" width="66" height="5" rx="2.5" fill="#c99a5b"/><g fill="#d4a86a"><circle cx="30" cy="${y + 4}" r="1.8"/><circle cx="50" cy="${y + 4}" r="1.8"/><circle cx="70" cy="${y + 4}" r="1.8"/></g>`;
+  })
+  .join("")}
+<g><rect x="26" y="22" width="11" height="10" rx="2" fill="#fff"/><rect x="38" y="18" width="11" height="13" rx="2" fill="#fef9c3"/><rect x="51" y="20" width="10" height="11" rx="2" fill="#fff"/><rect x="62" y="23" width="11" height="9" rx="2" fill="#fef9c3"/></g>
+<g><rect x="32" y="13" width="9" height="7" rx="3.5" fill="#ef4444"/><rect x="44" y="9" width="9" height="7" rx="3.5" fill="#22c55e"/><rect x="56" y="12" width="9" height="7" rx="3.5" fill="#3b82f6"/><rect x="50" y="3" width="8" height="6" rx="3" fill="#f59e0b"/></g>`,
+  },
+  {
+    id: "buuz",
+    name: "Бууз",
+    svg: `<ellipse cx="50" cy="74" rx="44" ry="14" fill="#f8fafc"/><ellipse cx="50" cy="72" rx="36" ry="9" fill="#e2e8f0"/>
+<path d="M14 74Q50 90 86 74" fill="none" stroke="#3b82f6" stroke-width="2.4"/>
+${buuz(32, 64)}${buuz(68, 64)}${buuz(50, 56)}
+<path d="M38 30C34 24 42 20 38 12M52 26C48 20 56 16 52 8M64 30C60 24 68 20 64 12" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>`,
+  },
+  {
+    id: "khadag",
+    name: "Хадаг",
+    svg: `<path d="M30 14C24 34 22 60 26 88H40C36 62 38 38 44 20Z" fill="#60a5fa"/>
+<path d="M70 14C76 34 78 60 74 88H60C64 62 62 38 56 20Z" fill="#3b82f6"/>
+<path d="M30 14Q50 6 70 14L56 20Q50 16 44 20Z" fill="#93c5fd"/>
+<g fill="none" stroke="#bfdbfe" stroke-width="1.8" stroke-linecap="round"><path d="M30 40Q33 36 36 40Q33 44 30 40ZM29 62Q32 58 35 62Q32 66 29 62ZM64 42Q67 38 70 42Q67 46 64 42ZM65 64Q68 60 71 64Q68 68 65 64Z"/><path d="M28 80H38M62 80H72"/></g>
+<path d="M27 88V95M30 88V95M33 88V95M36 88V95M39 88V95M61 88V95M64 88V95M67 88V95M70 88V95M73 88V95" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round"/>`,
+  },
+  {
+    id: "tea",
+    name: "Сүүтэй цай",
+    svg: `<path d="M40 34C36 28 44 24 40 16M54 32C50 26 58 22 54 14" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+<path d="M12 44H88Q86 78 60 86H40Q14 78 12 44Z" fill="#f8fafc"/>
+<path d="M66 44H88Q86 78 60 86H52Q78 74 66 44Z" fill="#e2e8f0"/>
+<rect x="37" y="84" width="26" height="7" rx="3" fill="#cbd5e1"/>
+<path d="M17 57Q50 68 83 57" fill="none" stroke="#2563eb" stroke-width="3"/>
+<path d="M22 65Q26 61 30 65T38 65T46 65T54 65T62 65T70 65T78 65" fill="none" stroke="#3b82f6" stroke-width="2"/>
+<ellipse cx="50" cy="44" rx="38" ry="9" fill="#e2e8f0"/><ellipse cx="50" cy="44" rx="34" ry="7" fill="#e7c9a0"/>
+<ellipse cx="40" cy="43" rx="8" ry="2" fill="#f1dcbc"/>`,
+  },
+  {
+    id: "shagai",
+    name: "Шагай",
+    svg: `${shagai(30, 34, -20, "#f5e6c8", "#dcc48f")}${shagai(68, 30, 15, "#ef4444", "#b91c1c")}${shagai(34, 70, 10, "#f5e6c8", "#dcc48f")}${shagai(70, 68, -30, "#3b82f6", "#1d4ed8")}`,
+  },
+  {
+    id: "olziy",
+    name: "Өлзий хээ",
+    svg: `<circle cx="50" cy="50" r="42" fill="#dc2626"/>
+<circle cx="50" cy="50" r="36" fill="none" stroke="#fbbf24" stroke-width="2"/>
+<g transform="rotate(45 50 50)" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="35" y="35" width="30" height="30"/><path d="M45 35V65M55 35V65M35 45H65M35 55H65"/>
+<path d="M35 45A8 8 0 1 1 45 35M55 35A8 8 0 1 1 65 45M65 55A8 8 0 1 1 55 65M45 65A8 8 0 1 1 35 55"/>
+</g>`,
+  },
+  {
+    id: "morin-khuur",
+    name: "Морин хуур",
+    svg: `<path d="M16 46Q40 76 84 70" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/><path d="M18 49Q41 74 82 68" fill="none" stroke="#fef3c7" stroke-width="1.2"/>
+<rect x="47" y="18" width="7" height="52" rx="2" fill="#92400e"/>
+<path d="M46 22C43 12 48 5 57 5C64 5 68 10 66 15L59 17C57 19 55 22 54 25H47Z" fill="#78350f"/>
+<path d="M51 7L53 0L57 6Z" fill="#78350f"/><circle cx="58.5" cy="9.5" r="1.4" fill="#fde68a"/>
+<rect x="39" y="28" width="9" height="3.6" rx="1.8" fill="#451a03"/><rect x="53" y="34" width="9" height="3.6" rx="1.8" fill="#451a03"/>
+<path d="M33 60H67L72 94H28Z" fill="#b45309"/><path d="M50 60H67L72 94H50Z" fill="#92400e"/>
+<rect x="38" y="68" width="24" height="20" rx="3" fill="#fde68a"/><rect x="38" y="68" width="24" height="20" rx="3" fill="none" stroke="#d97706" stroke-width="1.6"/>
+<rect x="43" y="80" width="14" height="3" rx="1" fill="#78350f"/>
+<path d="M49 22V82M52 22V82" stroke="#fef3c7" stroke-width="0.9"/>`,
+  },
+  {
+    id: "tsagaan-sar",
+    name: "Сар шинийн мэнд",
+    svg: `<path d="M4 50L16 50L12 60L16 70L4 70Z" fill="#1d4ed8"/><path d="M96 50L84 50L88 60L84 70L96 70Z" fill="#1d4ed8"/>
+<path d="M12 42H88V68H12Z" fill="#2563eb"/>
+<path d="M12 68L18 74V68ZM88 68L82 74V68Z" fill="#1e3a8a"/>
+<path d="M14 45H86M14 65H86" stroke="#fbbf24" stroke-width="1.4"/>
+<text x="50" y="59.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" textLength="66" lengthAdjust="spacingAndGlyphs" ${FONT}>Сар шинийн мэнд!</text>
+<circle cx="50" cy="24" r="12" fill="#fbbf24"/><circle cx="55" cy="20" r="10" fill="#f8fafc"/>
+<g fill="#fbbf24"><circle cx="28" cy="28" r="2.4"/><circle cx="72" cy="28" r="2.4"/><circle cx="36" cy="84" r="2"/><circle cx="64" cy="84" r="2"/></g>`,
+  },
+];
+
 export const STICKER_PACKS: StickerPack[] = [
   { id: "travel", name: "Аялал", items: travel },
-  { id: "gifts", name: "Шинэ жилийн бэлэг", items: gifts },
-  { id: "party", name: "Шинэ жилийн баяр", items: party },
+  {
+    id: "birthday",
+    name: "Төрсөн өдөр",
+    // Бэлгийн sticker-ууд төрсөн өдөрт ч тохирно
+    items: [...birthday, ...gifts.filter((g) => ["gift-red", "gift-green", "gift-tag", "bow", "letter"].includes(g.id))],
+  },
   { id: "marks", name: "Тэмдэг", items: marks },
+  {
+    id: "newyear",
+    name: "Шинэ жил",
+    items: [...party, ...gifts.filter((g) => ["stocking", "candy", "wishlist"].includes(g.id))],
+  },
+  { id: "tsagaansar", name: "Цагаан сар", items: tsagaanSar },
 ];
 
 const BY_ID = new Map(STICKER_PACKS.flatMap((p) => p.items.map((s) => [s.id, s] as const)));

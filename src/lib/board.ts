@@ -18,11 +18,15 @@ import type {
   TagNote,
   TextItem,
   StickerItem,
+  MapItem,
+  MapKind,
+  MapPin,
   Viewport,
 } from "./types";
 import { isFormula, offsetFormula, shiftFormula, type Shift } from "./formula";
 import { docTitle } from "./html";
 import { isStickerKind, STICKER_DEFAULT, STICKER_MAX, STICKER_MIN, stickerName } from "./stickers";
+import { clampMapWidth, MAP_DEFAULT_W, MAP_DIM, mapKindInfo, mapSize } from "./maps";
 
 /* ---------- Тогтмолууд ---------- */
 
@@ -58,6 +62,7 @@ export function emptyBoard(): BoardData {
     docs: {},
     texts: {},
     stickers: {},
+    maps: {},
     frames: {},
     folders: {},
     links: {},
@@ -195,6 +200,7 @@ function occupied(board: BoardData): Box[] {
       .map((d) => ({ x: d.x, y: d.y, ...docSize(d) })),
     ...Object.values(board.texts).map((t) => ({ x: t.x, y: t.y, ...textSize(t) })),
     ...Object.values(board.stickers).map((s) => ({ x: s.x, y: s.y, w: s.size, h: s.size })),
+    ...Object.values(board.maps).map((m) => ({ x: m.x, y: m.y, ...mapSize(m) })),
   ];
 }
 
@@ -502,7 +508,7 @@ export function dropBlankItem(board: BoardData, kind: ListKind, noteId: string, 
 
 /* ---------- Note: байрлал, цэс ---------- */
 
-export type PlacedKind = "days" | "tags" | "tables" | "notes" | "folders" | "docs" | "texts" | "stickers";
+export type PlacedKind = "days" | "tags" | "tables" | "notes" | "folders" | "docs" | "texts" | "stickers" | "maps";
 
 export function moveNote(board: BoardData, kind: PlacedKind, id: string, x: number, y: number): BoardData {
   const n = board[kind][id];
@@ -1006,7 +1012,7 @@ export function resizeFrame(board: BoardData, id: string, w: number, h: number) 
 }
 
 export interface Member {
-  kind: ExtraKind | "folders" | "texts" | "stickers";
+  kind: ExtraKind | "folders" | "texts" | "stickers" | "maps";
   id: string;
   x: number;
   y: number;
@@ -1025,6 +1031,7 @@ export function frameMembers(board: BoardData, frameId: string): Member[] {
   for (const n of Object.values(board.docs)) if (!n.hidden && inside(n)) out.push({ kind: "docs", id: n.id, x: n.x, y: n.y });
   for (const n of Object.values(board.texts)) if (inside(n)) out.push({ kind: "texts", id: n.id, x: n.x, y: n.y });
   for (const n of Object.values(board.stickers)) if (inside(n)) out.push({ kind: "stickers", id: n.id, x: n.x, y: n.y });
+  for (const n of Object.values(board.maps)) if (inside(n)) out.push({ kind: "maps", id: n.id, x: n.x, y: n.y });
   return out;
 }
 
@@ -1252,6 +1259,124 @@ export function removeSticker(board: BoardData, id: string): { board: BoardData;
   return { board: { ...board, stickers: without(board.stickers, id) }, removed: { kind: "sticker", sticker } };
 }
 
+/* ---------- Газрын зураг ---------- */
+
+export function sortedMaps(board: BoardData): MapItem[] {
+  return Object.values(board.maps).sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/** spot — зүүн дээд булан. exact бол яг тэнд, үгүй бол ойролцоох сул газарт */
+export function addMap(board: BoardData, kind: MapKind, now: number, id: string, spot: Point, exact = false): BoardData {
+  const width = MAP_DEFAULT_W[kind];
+  const size = mapSize({ kind, width });
+  const topZ = board.topZ + 1;
+  const pos = exact ? { x: Math.round(spot.x), y: Math.round(spot.y) } : freeSpot(board, spot, size);
+  const m: MapItem = { id, ...pos, z: topZ, kind, width, title: mapKindInfo(kind).title, visited: [], pins: [], route: true, createdAt: now, updatedAt: now };
+  return { ...board, maps: { ...board.maps, [id]: m }, topZ };
+}
+
+function putMap(board: BoardData, id: string, fn: (m: MapItem) => MapItem | null, now: number): BoardData {
+  const m = board.maps[id];
+  if (!m) return board;
+  const next = fn(m);
+  if (!next || next === m) return board;
+  return { ...board, maps: { ...board.maps, [id]: { ...next, updatedAt: now } } };
+}
+
+/** Өргөн (төвөө хадгална), нэр, маршрут */
+export function editMap(board: BoardData, id: string, patch: Partial<Pick<MapItem, "width" | "title" | "route" | "paint">>, now: number): BoardData {
+  return putMap(
+    board,
+    id,
+    (m) => {
+      const next = { ...m, ...patch };
+      if (patch.width !== undefined) {
+        next.width = clampMapWidth(patch.width);
+        const a = mapSize(m);
+        const b = mapSize(next);
+        next.x = Math.round(m.x + (a.w - b.w) / 2);
+        next.y = Math.round(m.y + (a.h - b.h) / 2);
+      }
+      if (patch.title !== undefined) next.title = patch.title.replace(/\s+/g, " ").trim().slice(0, 60) || mapKindInfo(m.kind).title;
+      if (next.paint !== false) delete next.paint;
+      return next.width === m.width && next.title === m.title && next.route === m.route && next.paint === m.paint ? null : next;
+    },
+    now,
+  );
+}
+
+/** Улс / аймгийг очсон болгох эсвэл болиулах */
+export function toggleVisited(board: BoardData, id: string, region: string, now: number): BoardData {
+  return putMap(
+    board,
+    id,
+    (m) => ({ ...m, visited: m.visited.includes(region) ? m.visited.filter((r) => r !== region) : [...m.visited, region] }),
+    now,
+  );
+}
+
+export function addPin(board: BoardData, id: string, pin: MapPin, now: number): BoardData {
+  return putMap(board, id, (m) => {
+    const d = MAP_DIM[m.kind];
+    const p: MapPin = { ...pin, x: Math.min(d.w, Math.max(0, Math.round(pin.x))), y: Math.min(d.h, Math.max(0, Math.round(pin.y))), name: pin.name.slice(0, 80) };
+    if (!p.plan) delete p.plan;
+    if (!p.date) delete p.date;
+    return { ...m, pins: [...m.pins, p] };
+  }, now);
+}
+
+export function editPin(board: BoardData, id: string, pinId: string, patch: Partial<Omit<MapPin, "id">>, now: number): BoardData {
+  return putMap(
+    board,
+    id,
+    (m) => {
+      const d = MAP_DIM[m.kind];
+      let changed = false;
+      const pins = m.pins.map((p) => {
+        if (p.id !== pinId) return p;
+        const n: MapPin = { ...p, ...patch };
+        n.x = Math.min(d.w, Math.max(0, Math.round(n.x)));
+        n.y = Math.min(d.h, Math.max(0, Math.round(n.y)));
+        n.name = n.name.slice(0, 80);
+        if (!n.plan) delete n.plan;
+        if (n.date !== undefined) n.date = n.date.slice(0, 30);
+        if (!n.date) delete n.date;
+        changed = n.x !== p.x || n.y !== p.y || n.name !== p.name || !!n.plan !== !!p.plan || (n.date ?? "") !== (p.date ?? "");
+        return n;
+      });
+      return changed ? { ...m, pins } : null;
+    },
+    now,
+  );
+}
+
+export function removePin(board: BoardData, id: string, pinId: string, now: number): BoardData {
+  return putMap(board, id, (m) => (m.pins.some((p) => p.id === pinId) ? { ...m, pins: m.pins.filter((p) => p.id !== pinId) } : null), now);
+}
+
+/** Маршрутын дараалал: dir = -1 өмнө, 1 дараа */
+export function reorderPin(board: BoardData, id: string, pinId: string, dir: -1 | 1, now: number): BoardData {
+  return putMap(
+    board,
+    id,
+    (m) => {
+      const i = m.pins.findIndex((p) => p.id === pinId);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= m.pins.length) return null;
+      const pins = [...m.pins];
+      [pins[i], pins[j]] = [pins[j], pins[i]];
+      return { ...m, pins };
+    },
+    now,
+  );
+}
+
+export function removeMap(board: BoardData, id: string): { board: BoardData; removed: Removed | null } {
+  const map = board.maps[id];
+  if (!map) return { board, removed: null };
+  return { board: { ...board, maps: without(board.maps, id) }, removed: { kind: "map", map } };
+}
+
 /* ---------- Folder ---------- */
 
 export const FOLDER_SIZE = { w: 168, h: 132 };
@@ -1282,7 +1407,7 @@ export function removeFolder(board: BoardData, id: string): { board: BoardData; 
 /* ---------- Folder руу (эсвэл буцааж) зөөх ---------- */
 
 /** Өөр board руу зөөж болох зүйлс. Өдрийн note үндсэн board-доо, folder нь folder дотор орохгүй */
-export type MoveKind = "tags" | "notes" | "tables" | "docs" | "frames" | "texts" | "stickers";
+export type MoveKind = "tags" | "notes" | "tables" | "docs" | "frames" | "texts" | "stickers" | "maps";
 
 /** Зөөж буй зүйлс (хүрээ бол доторх note-уудтайгаа, хоорондын зураастайгаа) */
 export interface MovePayload {
@@ -1293,13 +1418,15 @@ export interface MovePayload {
   frames: Record<string, Frame>;
   texts: Record<string, TextItem>;
   stickers: Record<string, StickerItem>;
+  maps: Record<string, MapItem>;
   links: Record<string, Link>;
 }
 
-const MOVE_COLLS = ["tags", "notes", "tables", "docs", "frames", "texts", "stickers"] as const;
+const MOVE_COLLS = ["tags", "notes", "tables", "docs", "frames", "texts", "stickers", "maps"] as const;
 
 /** Зүйлийн ойролцоо хэмжээ (байршил олоход) */
-function boxOf(kind: MoveKind, o: TagNote | PlainNote | TableNote | DocPage | Frame | TextItem | StickerItem): Box {
+function boxOf(kind: MoveKind, o: TagNote | PlainNote | TableNote | DocPage | Frame | TextItem | StickerItem | MapItem): Box {
+  if (kind === "maps") return { x: o.x, y: o.y, ...mapSize(o as MapItem) };
   if (kind === "texts") return { x: o.x, y: o.y, ...textSize(o as TextItem) };
   if (kind === "stickers") return { x: o.x, y: o.y, w: (o as StickerItem).size, h: (o as StickerItem).size };
   if (kind === "tags") return { x: o.x, y: o.y, w: TAG_WIDTH, h: 60 + (o as TagNote).items.length * 34 };
@@ -1316,7 +1443,7 @@ function payloadEntries(p: MovePayload) {
 
 /** Зөөх зүйлийг board-оос салгана. Гадагш холбосон зураас устна, дотроо холбосон нь хамт явна */
 export function takeForMove(board: BoardData, kind: MoveKind, id: string): { board: BoardData; payload: MovePayload } | null {
-  const payload: MovePayload = { tags: {}, notes: {}, tables: {}, docs: {}, frames: {}, texts: {}, stickers: {}, links: {} };
+  const payload: MovePayload = { tags: {}, notes: {}, tables: {}, docs: {}, frames: {}, texts: {}, stickers: {}, maps: {}, links: {} };
   const first = (board[kind] as Record<string, unknown>)[id];
   if (!first) return null;
   (payload[kind] as Record<string, unknown>)[id] = first;
@@ -1418,6 +1545,7 @@ export function movedName(kind: MoveKind, payload: MovePayload, id: string): str
   if (kind === "docs") return cut(docTitle(payload.docs[id]?.html ?? "") || "Word хуудас");
   if (kind === "texts") return cut((payload.texts[id]?.text ?? "").split("\n")[0].trim() || "Бичвэр");
   if (kind === "stickers") return `«${stickerName(payload.stickers[id]?.kind ?? "")}» sticker`;
+  if (kind === "maps") return `«${cut(payload.maps[id]?.title || "Газрын зураг")}» газрын зураг`;
   const t = (payload.notes[id]?.text ?? "").replace(/\*([^*]+)\*/g, "$1").split("\n")[0].trim();
   return cut(t || "Note");
 }
@@ -1436,6 +1564,9 @@ export function restore(board: BoardData, r: Removed, now: number): BoardData {
     case "text":
       if (board.texts[r.text.id]) return board;
       return { ...board, texts: { ...board.texts, [r.text.id]: { ...r.text, z: board.topZ + 1 } }, topZ: board.topZ + 1 };
+    case "map":
+      if (board.maps[r.map.id]) return board;
+      return { ...board, maps: { ...board.maps, [r.map.id]: { ...r.map, z: board.topZ + 1 } }, topZ: board.topZ + 1 };
     case "sticker":
       if (board.stickers[r.sticker.id]) return board;
       return { ...board, stickers: { ...board.stickers, [r.sticker.id]: { ...r.sticker, z: board.topZ + 1 } }, topZ: board.topZ + 1 };
@@ -1527,6 +1658,8 @@ export function removedLabel(r: Removed): string {
     }
     case "sticker":
       return `«${stickerName(r.sticker.kind)}» sticker устгагдлаа`;
+    case "map":
+      return `«${r.map.title || "Газрын зураг"}» газрын зураг устгагдлаа`;
     case "column":
       return `«${r.name || "Багана"}» багана устгагдлаа`;
     case "row":
@@ -1751,6 +1884,45 @@ export function sanitize(raw: unknown): BoardData {
     };
     if (d.flip === true) st.flip = true;
     board.stickers[key] = st;
+  }
+
+  for (const [key, v] of Object.entries(obj(r.maps))) {
+    const d = obj(v);
+    if ((d.kind !== "world" && d.kind !== "mongolia") || !isNum(d.x) || !isNum(d.y)) continue;
+    const z = isNum(d.z) ? d.z : 1;
+    topZ = Math.max(topZ, z);
+    const kind = d.kind as MapKind;
+    const dim = MAP_DIM[kind];
+    const pins: MapPin[] = [];
+    if (Array.isArray(d.pins))
+      for (const raw of d.pins.slice(0, 500)) {
+        const p = obj(raw);
+        if (!isStr(p.id) || !isNum(p.x) || !isNum(p.y)) continue;
+        const pin: MapPin = {
+          id: p.id,
+          x: Math.min(dim.w, Math.max(0, Math.round(p.x))),
+          y: Math.min(dim.h, Math.max(0, Math.round(p.y))),
+          name: isStr(p.name) ? p.name.slice(0, 80) : "",
+        };
+        if (p.plan === true) pin.plan = true;
+        if (isStr(p.date) && p.date.trim()) pin.date = p.date.slice(0, 30);
+        pins.push(pin);
+      }
+    board.maps[key] = {
+      id: key,
+      x: d.x,
+      y: d.y,
+      z,
+      kind,
+      width: isNum(d.width) ? clampMapWidth(d.width) : MAP_DEFAULT_W[kind],
+      title: isStr(d.title) ? d.title.slice(0, 60) : mapKindInfo(kind).title,
+      visited: Array.isArray(d.visited) ? [...new Set(d.visited.filter((x): x is string => isStr(x) && /^[\w-]{1,12}$/.test(x)))] : [],
+      pins,
+      route: d.route === true,
+      ...(d.paint === false ? { paint: false } : {}),
+      createdAt: isNum(d.createdAt) ? d.createdAt : 0,
+      updatedAt: isNum(d.updatedAt) ? d.updatedAt : 0,
+    };
   }
 
   const KINDS = ["days", "tags", "tables", "notes", "folders", "docs", "texts"];

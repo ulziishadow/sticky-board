@@ -36,6 +36,10 @@ import { TemplatePanel } from "./components/TemplatePanel";
 import { StickerCard, StickerDefs } from "./components/StickerCard";
 import { StickerPicker } from "./components/StickerPicker";
 import { STICKER_DEFAULT, stickerName } from "./lib/stickers";
+import { MapCard } from "./components/MapCard";
+import { MapEditor } from "./components/MapEditor";
+import { MAP_DEFAULT_W, mapSize } from "./lib/maps";
+import type { MapKind } from "./lib/types";
 import {
   fillDate,
   listTemplates,
@@ -116,6 +120,15 @@ import {
   styleSticker,
   removeSticker,
   sortedStickers,
+  addMap,
+  editMap,
+  toggleVisited,
+  addPin,
+  editPin,
+  removePin,
+  reorderPin,
+  removeMap,
+  sortedMaps,
   TAG_COLORS,
   addFolder,
   takeForMove,
@@ -185,7 +198,7 @@ interface MovedInfo {
 function shiftPayload(p: MovePayload, dx: number, dy: number): MovePayload {
   const sh = <T extends { x: number; y: number }>(r: Record<string, T>) =>
     Object.fromEntries(Object.entries(r).map(([k, o]) => [k, { ...o, x: o.x + dx, y: o.y + dy }])) as Record<string, T>;
-  return { tags: sh(p.tags), notes: sh(p.notes), tables: sh(p.tables), docs: sh(p.docs), frames: sh(p.frames), texts: sh(p.texts), stickers: sh(p.stickers), links: p.links };
+  return { tags: sh(p.tags), notes: sh(p.notes), tables: sh(p.tables), docs: sh(p.docs), frames: sh(p.frames), texts: sh(p.texts), stickers: sh(p.stickers), maps: sh(p.maps), links: p.links };
 }
 
 export default function App() {
@@ -255,6 +268,8 @@ export default function App() {
   /** Sticker сонгох самбар; ⌥⌘S-ээр нээсэн бол хулганы байрлал (эхний sticker тэнд) */
   const [showStickers, setShowStickers] = useState(false);
   const stickerSpot = useRef<Point | null>(null);
+  /** Том цонхонд засаж буй газрын зураг */
+  const [mapEdit, setMapEdit] = useState<string | null>(null);
   /** Шинэ дан бичвэрийг шууд бичих горимд нээх */
   const [editTextId, setEditTextId] = useState<string | null>(null);
   /** Шинэ энгийн note-ийг шууд бичих горимд нээх */
@@ -744,6 +759,7 @@ export default function App() {
    */
   const placeSticker = (kind: string, center?: Point) => {
     if (!board) return;
+    if (kind.startsWith("map:")) return placeMap(kind.slice(4) as MapKind, center);
     const id = newId();
     const half = STICKER_DEFAULT / 2;
     const c = center ?? stickerSpot.current ?? toWorld(size.w / 2, (size.h - CHAT_SPACE) / 2);
@@ -757,6 +773,23 @@ export default function App() {
     // mouseSpot нь курсороос 14px зүүн дээш — sticker-ийн төв яг курсор дээр
     stickerSpot.current = at ? { x: at.x + 14, y: at.y + 14 } : null;
     setShowStickers(true);
+  };
+  /** Газрын зураг: төв нь өгсөн цэг (эсвэл дэлгэцийн төв) дээр */
+  const placeMap = (kind: MapKind, center?: Point) => {
+    if (!board) return;
+    const id = newId();
+    const c = center ?? stickerSpot.current ?? toWorld(size.w / 2, (size.h - CHAT_SPACE) / 2);
+    stickerSpot.current = null;
+    const s = mapSize({ kind, width: MAP_DEFAULT_W[kind] });
+    setBoard(addMap(board, kind, Date.now(), id, { x: c.x - s.w / 2, y: c.y - s.h / 2 }, true));
+    flashNote(`maps:${id}`);
+  };
+  const deleteMap = (id: string) => {
+    if (!board) return;
+    const { board: next, removed } = removeMap(board, id);
+    if (!removed) return;
+    setBoard(next);
+    setUndo(removed);
   };
   const deleteSticker = (id: string) => {
     if (!board) return;
@@ -1101,7 +1134,7 @@ export default function App() {
   const dropActions = useRef({ moveTo, setDropFolder, main });
   dropActions.current = { moveTo, setDropFolder, main };
   useEffect(() => {
-    const MOVABLE = new Set(["tags", "notes", "tables", "docs", "frames", "texts", "stickers"]);
+    const MOVABLE = new Set(["tags", "notes", "tables", "docs", "frames", "texts", "stickers", "maps"]);
     const folderAt = (x: number, y: number) => {
       for (const el of document.elementsFromPoint(x, y)) {
         const k = el.closest("[data-key^='folders:']")?.getAttribute("data-key");
@@ -1455,6 +1488,7 @@ export default function App() {
   const bFrames = board?.frames;
   const bTexts = board?.texts;
   const bStickers = board?.stickers;
+  const bMaps = board?.maps;
   const mainFolders = !where ? main?.folders : undefined;
   const lists = useMemo(() => {
     const b = board;
@@ -1483,13 +1517,14 @@ export default function App() {
       frames: b ? Object.values(b.frames).sort((a, b2) => a.createdAt - b2.createdAt) : [],
       texts: b ? sortedTexts(b) : [],
       stickers: b ? sortedStickers(b) : [],
+      maps: b ? sortedMaps(b) : [],
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bDays, bTags, bTables, bNotes, bDocs, bFrames, bTexts, bStickers, mainFolders, leaving]);
-  const { days, tags, visiblePlain, hiddenPlain, visibleDocs, hiddenDocs, onBoardDays, visibleTags, visibleTables, doneDays, hiddenTags, hiddenTables, pending, folderItems, frames, texts, stickers } = lists;
+  }, [bDays, bTags, bTables, bNotes, bDocs, bFrames, bTexts, bStickers, bMaps, mainFolders, leaving]);
+  const { days, tags, visiblePlain, hiddenPlain, visibleDocs, hiddenDocs, onBoardDays, visibleTags, visibleTables, doneDays, hiddenTags, hiddenTables, pending, folderItems, frames, texts, stickers, maps } = lists;
   const doneCount = doneDays.length + hiddenTags.length + hiddenTables.length + hiddenPlain.length + hiddenDocs.length;
   const isEmpty =
-    !!board && !onBoardDays.length && !visibleTags.length && !visibleTables.length && !visiblePlain.length && !visibleDocs.length && !folderItems.length && !texts.length && !stickers.length;
+    !!board && !onBoardDays.length && !visibleTags.length && !visibleTables.length && !visiblePlain.length && !visibleDocs.length && !folderItems.length && !texts.length && !stickers.length && !maps.length;
 
   /** Хайлт: үндсэн board + бүх folder */
   const searchScopes = useMemo<SearchScope[]>(() => {
@@ -1620,6 +1655,7 @@ export default function App() {
         docs: visibleDocs,
         texts,
         stickers,
+        maps,
         folders: folderItems,
         frames,
         card: cardBox,
@@ -1657,7 +1693,7 @@ export default function App() {
   /** Бүрэн карт зурах уу */
   const full = (key: string) => pinned.has(key) || (!lod && inView.has(key)) || (lod && key.startsWith("frames:") && inView.has(key));
   const lodBoxes = lod
-    ? layout.list.filter((b) => inView.has(b.key) && !pinned.has(b.key) && b.kind !== "frames" && b.kind !== "card" && b.kind !== "texts" && b.kind !== "stickers")
+    ? layout.list.filter((b) => inView.has(b.key) && !pinned.has(b.key) && b.kind !== "frames" && b.kind !== "card" && b.kind !== "texts" && b.kind !== "stickers" && b.kind !== "maps")
     : [];
   const rectOf = useCallback((k: string) => layoutRef.current.byKey.get(k), []);
 
@@ -1882,6 +1918,24 @@ export default function App() {
           ))}
 
           {/* Дан бичвэр: хол жижигрүүлсэн үед ч өөрөөрөө (хөнгөн) */}
+          {maps
+            .filter((mp) => inView.has(`maps:${mp.id}`))
+            .map((mp) => (
+              <MapCard
+                key={`m:${mp.id}`}
+                map={mp}
+                scale={vp.zoom}
+                flash={flash === `maps:${mp.id}`}
+                onFront={() => update((b) => bringToFront(b, "maps", mp.id))}
+                onMove={(x, y) => update((b) => moveNote(b, "maps", mp.id, x, y))}
+                onEdit={(patch) => update((b) => editMap(b, mp.id, patch, Date.now()))}
+                onOpen={() => setMapEdit(mp.id)}
+                onRemove={() => deleteMap(mp.id)}
+                moveLabel={where ? "Өөр газар зөөх" : "Folder руу зөөх"}
+                onMoveTo={() => setMovePick({ kind: "maps", id: mp.id })}
+              />
+            ))}
+
           {stickers
             .filter((st) => inView.has(`stickers:${st.id}`))
             .map((st) => (
@@ -2301,6 +2355,18 @@ export default function App() {
             placeSticker(kind, toWorld(cx - r.left, cy - r.top));
           }}
           onClose={() => setShowStickers(false)}
+        />
+      )}
+      {mapEdit && board?.maps[mapEdit] && !privacy && (
+        <MapEditor
+          map={board.maps[mapEdit]}
+          onEdit={(patch) => update((b) => editMap(b, mapEdit, patch, Date.now()))}
+          onToggle={(region) => update((b) => toggleVisited(b, mapEdit, region, Date.now()))}
+          onAddPin={(pin) => update((b) => addPin(b, mapEdit, pin, Date.now()))}
+          onEditPin={(pid, patch) => update((b) => editPin(b, mapEdit, pid, patch, Date.now()))}
+          onRemovePin={(pid) => update((b) => removePin(b, mapEdit, pid, Date.now()))}
+          onReorderPin={(pid, dir) => update((b) => reorderPin(b, mapEdit, pid, dir, Date.now()))}
+          onClose={() => setMapEdit(null)}
         />
       )}
       {tplPanel && !privacy && templates && (

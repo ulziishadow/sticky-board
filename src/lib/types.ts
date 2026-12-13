@@ -144,6 +144,42 @@ export interface StickerItem {
   updatedAt: number;
 }
 
+export type MapKind = "world" | "mongolia";
+
+/** Газрын зураг дээрх цэг (өгөгдлийн координатаар: дэлхий 1000×440, Монгол 1000×486) */
+export interface MapPin {
+  id: string;
+  x: number;
+  y: number;
+  name: string;
+  /** Очих гэж төлөвлөсөн (очоогүй) */
+  plan?: boolean;
+  /** Чөлөөт огноо: «2027.07», «7 сарын 3» */
+  date?: string;
+}
+
+/** Board дээрх газрын зураг */
+export interface MapItem {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  kind: MapKind;
+  /** Өргөн (px); өндөр нь харьцаагаар */
+  width: number;
+  title: string;
+  /** Очсон улс / аймгийн id */
+  visited: string[];
+  /** Цэгүүд — маршрут энэ дарааллаар */
+  pins: MapPin[];
+  /** Цэгүүдийг маршрутаар холбох */
+  route: boolean;
+  /** Очсон газрын будалтыг харуулах (false — нуусан) */
+  paint?: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
 /** Зураасаар холбож болох зүйл */
 export interface LinkEnd {
   kind: "days" | "tags" | "tables" | "notes" | "folders" | "docs" | "texts";
@@ -199,6 +235,8 @@ export interface BoardData {
   texts: Record<string, TextItem>;
   /** Sticker-ууд */
   stickers: Record<string, StickerItem>;
+  /** Газрын зургууд */
+  maps: Record<string, MapItem>;
   frames: Record<string, Frame>;
   /** Folder-ууд (зөвхөн үндсэн board дээр) */
   folders: Record<string, FolderItem>;
@@ -224,6 +262,7 @@ export type Removed =
   | { kind: "link"; link: Link }
   | { kind: "text"; text: TextItem }
   | { kind: "sticker"; sticker: StickerItem }
+  | { kind: "map"; map: MapItem }
   | { kind: "column"; tableId: string; index: number; name: string; cells: string[]; table?: TableNote }
   | { kind: "row"; tableId: string; index: number; row: TableRow; table?: TableNote }
   | { kind: "paste"; tableId: string; table: TableNote; rows: number; cols: number }

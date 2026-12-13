@@ -8,9 +8,10 @@ import { dayLabel } from "./date";
 import { docTitle } from "./html";
 import { plainText } from "./richtext";
 import { stickerName } from "./stickers";
-import type { DayNote, DocPage, FolderItem, Frame, PlainNote, StickerItem, TableNote, TagNote, TextItem } from "./types";
+import { mapSize } from "./maps";
+import type { DayNote, DocPage, FolderItem, Frame, MapItem, PlainNote, StickerItem, TableNote, TagNote, TextItem } from "./types";
 
-export type LayoutKind = "days" | "tags" | "notes" | "tables" | "docs" | "texts" | "stickers" | "folders" | "frames" | "card";
+export type LayoutKind = "days" | "tags" | "notes" | "tables" | "docs" | "texts" | "stickers" | "maps" | "folders" | "frames" | "card";
 
 export interface LBox {
   /** "tags:ажил" — DOM-ийн data-key-тэй ижил */
@@ -40,6 +41,7 @@ export interface LayoutInput {
   docs: DocPage[];
   texts: TextItem[];
   stickers: StickerItem[];
+  maps: MapItem[];
   folders: FolderItem[];
   frames: Frame[];
   card: { x: number; y: number; w?: number; h?: number } | null;
@@ -72,6 +74,7 @@ export function buildLayout(p: LayoutInput, cache: SizeCache): LBox[] {
     const pad = s.rot ? Math.ceil(s.size * 0.21) : 0;
     out.push({ key: `stickers:${s.id}`, kind: "stickers", id: s.id, x: s.x - pad, y: s.y - pad, w: s.size + 2 * pad, h: s.size + 2 * pad, color: "#f2b84b", label: stickerName(s.kind) });
   }
+  for (const m of p.maps) out.push({ key: `maps:${m.id}`, kind: "maps", id: m.id, x: m.x, y: m.y, ...mapSize(m), color: p.dark ? "#3b5b7a" : "#bfe0f5", label: m.title });
   for (const f of p.folders) add("folders", f.id, f.x, f.y, FOLDER_SIZE.w, FOLDER_SIZE.h, p.dark ? "#b8932c" : "#f2c94c", f.name);
   if (p.card) add("card", "pending", p.card.x, p.card.y, p.card.w ?? CARD_WIDTH, p.card.h ?? 300, "var(--card)", "");
   return out;

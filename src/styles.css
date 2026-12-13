@@ -4904,3 +4904,884 @@ kbd {
 .sp-ghost .sticker-svg {
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.3));
 }
+
+/* ---------- Газрын зураг ---------- */
+
+.map-item {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-art {
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+
+.map-item.lifted .map-art {
+  cursor: grabbing;
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Дэлхий: цагаан хүрээтэй далайн карт (sticker шиг) */
+.map-item.k-world .map-art {
+  border-radius: 22px;
+  box-shadow: 0 0 0 6px #fff, 0 2px 3px 6px rgba(var(--shadow-rgb), 0.12), 0 14px 30px rgba(var(--shadow-rgb), 0.18);
+}
+
+.map-item.selected.k-world .map-art {
+  box-shadow: 0 0 0 6px #fff, 0 0 0 8px var(--sel), 0 14px 30px rgba(var(--shadow-rgb), 0.18);
+}
+
+.map-sea {
+  fill: #cfe8f7;
+}
+
+/* Монгол: хилээ дагасан цагаан хүрээ (шүүлтүүр) + сүүдэр */
+.map-item.k-mongolia .map-svg {
+  filter: drop-shadow(0 2px 2px rgba(var(--shadow-rgb), 0.18)) drop-shadow(0 12px 18px rgba(var(--shadow-rgb), 0.16));
+}
+
+.map-item.selected.k-mongolia .map-svg {
+  filter: drop-shadow(0 0 0 var(--sel)) drop-shadow(0 0 1.5px var(--sel)) drop-shadow(0 12px 18px rgba(var(--shadow-rgb), 0.16));
+}
+
+.map-region {
+  stroke: #fff;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  transition: fill 0.2s ease;
+}
+
+.k-mongolia .map-region {
+  stroke-width: 2.4;
+}
+
+.map-label {
+  font: 600 17px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  fill: #475569;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+.map-label.ub {
+  font-size: 15px;
+  font-weight: 800;
+  fill: #9f1239;
+}
+
+/* Маршрут: очсон хэсэг бүтэн, очих хэсэг тасархай; дунд нь жижиг сум */
+.map-route .leg {
+  fill: none;
+  stroke: #e11d48;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.map-route .leg.plan {
+  stroke: #2563eb;
+}
+
+.map-route .leg-arrow {
+  fill: none;
+  stroke: #e11d48;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-route .leg-arrow.plan {
+  stroke: #2563eb;
+}
+
+/* Зогсоол: очсон — улаан, очих — цагаан, цэнхэр хүрээтэй */
+.map-pin {
+  pointer-events: none;
+}
+
+.me-svg .map-pin {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.map-pin .pin-shadow {
+  fill: rgba(0, 0, 0, 0.22);
+}
+
+.map-pin .pin-body {
+  fill: #e11d48;
+  stroke: #fff;
+  stroke-width: 2.2;
+}
+
+.map-pin.plan .pin-body {
+  fill: #fff;
+  stroke: #2563eb;
+  stroke-width: 2.6;
+}
+
+.map-pin.sel .pin-body {
+  stroke: #1f2937;
+  stroke-width: 3;
+}
+
+.map-pin .pin-dot {
+  fill: #fff;
+}
+
+.map-pin.plan .pin-dot {
+  fill: #2563eb;
+}
+
+.map-pin .pin-no {
+  font: 800 12px -apple-system, "SF Pro Text", Arial, sans-serif;
+  fill: #fff;
+  pointer-events: none;
+}
+
+.map-pin.plan .pin-no {
+  fill: #2563eb;
+}
+
+.map-pin .pin-label {
+  font: 700 14px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  fill: #1f2937;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.map-pin .pin-date {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: #64748b;
+}
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Доорх нэр, тоо, тайлбар (наалт шиг цагаан шошго) */
+.map-caption {
+  align-self: flex-start;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.14), 0 4px 10px rgba(var(--shadow-rgb), 0.1);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.map-item.k-world .map-caption {
+  margin-left: 6px;
+  margin-top: 16px;
+}
+
+.map-title {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-stats {
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.map-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+
+.map-legend .lg-fill {
+  border-radius: 3px;
+  background: linear-gradient(135deg, #f59e0b 50%, #16a34a 50%);
+}
+
+.map-legend .lg-pin {
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #e11d48;
+}
+
+.map-legend .lg-pin.plan {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #2563eb;
+}
+
+.map-tools {
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform-origin: bottom center;
+}
+
+.map-item.k-world .map-tools {
+  bottom: calc(100% + 12px);
+}
+
+.map-tools .tt-btn {
+  gap: 5px;
+}
+
+.tt-btn.primary {
+  background: var(--ink);
+  color: var(--card);
+  padding: 0 10px;
+  font-weight: 600;
+}
+
+.tt-btn.primary:hover:not(:disabled) {
+  background: var(--ink-hover);
+}
+
+.mini-shape.k-map {
+  border-radius: 3px;
+}
+
+/* ---------- Газрын зураг засах цонх ---------- */
+
+.map-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(var(--shadow-rgb), 0.35);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: fade-in 0.14s ease-out;
+}
+
+.map-editor {
+  position: relative;
+  width: min(1500px, 100%);
+  height: min(940px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: 0 2px 6px rgba(var(--shadow-rgb), 0.12), 0 32px 64px -16px rgba(var(--shadow-rgb), 0.5);
+  overflow: hidden;
+  animation: pop 0.16s ease-out;
+}
+
+.me-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 56px 12px 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.me-title {
+  flex: 0 1 360px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
+}
+
+.me-title:hover {
+  border-color: var(--grid);
+}
+
+.me-title:focus {
+  border-color: var(--sel);
+  background: var(--card);
+}
+
+.me-stats {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto;
+}
+
+.me-done {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--card);
+  cursor: pointer;
+}
+
+.me-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.me-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.me-map {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #cfe8f7;
+}
+
+.me-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.me-svg.panning {
+  cursor: grabbing;
+}
+
+.me-svg.tab-visited .map-region {
+  cursor: pointer;
+}
+
+.me-svg.tab-route {
+  cursor: crosshair;
+}
+
+.me-svg .map-region.hover {
+  fill-opacity: 0.7;
+}
+
+.me-svg .map-region {
+  vector-effect: non-scaling-stroke;
+}
+
+.me-svg.k-mongolia .map-sea {
+  fill: #eef6fb;
+}
+
+.me-pins.dim {
+  opacity: 0.45;
+}
+
+.me-hint {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  max-width: calc(100% - 120px);
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #334155;
+  font-size: 13px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.me-hint strong {
+  color: #0f172a;
+}
+
+.me-zoom {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.me-zoom button {
+  width: 36px;
+  height: 34px;
+  border: 0;
+  background: #fff;
+  color: #1f2937;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.me-zoom button + button {
+  border-top: 1px solid #e2e8f0;
+}
+
+.me-zoom button:hover {
+  background: #f1f5f9;
+}
+
+.me-legend {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.me-side {
+  width: 390px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line-soft);
+  min-height: 0;
+}
+
+.me-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 12px 8px;
+}
+
+.me-tabs button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--chip);
+  cursor: pointer;
+}
+
+.me-tabs button[aria-selected="true"] {
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+.me-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 18px;
+  background: rgba(var(--ink-rgb), 0.1);
+}
+
+.me-tabs button[aria-selected="true"] .me-count {
+  background: rgba(var(--on-ink-rgb), 0.2);
+}
+
+.me-search {
+  position: relative;
+  padding: 4px 12px 10px;
+}
+
+.me-search input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--grid-strong);
+  border-radius: 9px;
+  padding: 8px 11px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--card);
+  outline: none;
+}
+
+.me-search input:focus {
+  border-color: var(--sel);
+}
+
+.me-hits {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  right: 12px;
+  top: calc(100% - 6px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow-pop);
+}
+
+.me-hits button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.me-hits button:hover,
+.me-hits li:first-child button {
+  background: var(--chip);
+}
+
+.me-hits i,
+.me-visited h4 i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.me-hit-on {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.me-empty {
+  margin: 8px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.me-visited {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+}
+
+.me-visited section + section {
+  margin-top: 12px;
+}
+
+.me-visited h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 4px 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.me-visited h4 span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.me-visited ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.me-visited li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: var(--chip);
+}
+
+.me-visited li button {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.me-visited li button:hover {
+  background: rgba(var(--ink-rgb), 0.1);
+  color: var(--ink);
+}
+
+.me-stops {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0 12px 12px;
+  list-style: none;
+}
+
+.me-stops li {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 9px 8px;
+  border-radius: 11px;
+}
+
+/* Зогсоол хоорондын босоо зураас */
+.me-stops li + li::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: -9px;
+  height: 18px;
+  border-left: 2px dashed #cbd5e1;
+}
+
+.me-stops li.sel {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--grid);
+}
+
+.stop-no {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  background: #e11d48;
+}
+
+.stop-no.plan {
+  color: #2563eb;
+  background: #fff;
+  box-shadow: inset 0 0 0 2.5px #2563eb;
+}
+
+.stop-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stop-main input {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
+  min-width: 0;
+}
+
+.stop-main input:hover {
+  border-color: var(--grid);
+}
+
+.stop-main input:focus {
+  border-color: var(--sel);
+  background: var(--card);
+}
+
+.stop-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stop-date {
+  font-size: 12.5px;
+  color: var(--muted) !important;
+}
+
+.stop-main input::placeholder {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.stop-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.stop-status {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #e11d48;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.stop-status.plan {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.stop-tools {
+  display: flex;
+  opacity: 0.35;
+  transition: opacity 0.12s ease;
+}
+
+.me-stops li:hover .stop-tools,
+.me-stops li.sel .stop-tools {
+  opacity: 1;
+}
+
+.stop-tools button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.stop-tools button:hover:not(:disabled) {
+  background: rgba(var(--ink-rgb), 0.08);
+}
+
+.stop-tools button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.stop-tools .stop-del {
+  color: #c0392b;
+}
+
+.me-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.me-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 820px) {
+  .me-body {
+    flex-direction: column;
+  }
+
+  .me-side {
+    width: auto;
+    height: 46%;
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+}
+
+/* Sticker самбар: газрын зураг */
+.sp-tabs .sp-tab-map[aria-selected="false"] {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.12);
+}
+
+.sp-maps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 4px 10px 14px;
+  overflow-y: auto;
+}
+
+.sp-map .map-thumb {
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  filter: drop-shadow(0 1px 2px rgba(var(--shadow-rgb), 0.18));
+}
+
+.sp-map {
+  padding: 10px 10px 8px;
+}
+
+.sp-map span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sp-note {
+  margin: 2px 6px 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.sp-ghost .map-thumb {
+  width: 100%;
+  height: auto;
+}

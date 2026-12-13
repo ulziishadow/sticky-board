@@ -28,6 +28,16 @@ export function StickerDefs() {
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
+      {/* Монголын газрын зураг: хилээ дагасан зузаан цагаан хүрээ (1000 өргөнтэй координатад) */}
+      <filter id="sb-diecut-map" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="11" result="d" />
+        <feFlood floodColor="#fff" />
+        <feComposite in2="d" operator="in" result="o" />
+        <feMerge>
+          <feMergeNode in="o" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
     </svg>
   );
 }

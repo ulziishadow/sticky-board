@@ -14,6 +14,7 @@ describe("Картын байрлалын загвар (culling)", () => {
     docs: sortedDocs(b),
     texts: [],
     stickers: [],
+    maps: [],
     folders: [],
     frames: [],
     card: null,

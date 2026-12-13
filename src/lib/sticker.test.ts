@@ -22,7 +22,7 @@ describe("stickers", () => {
   it("packs have unique ids and names", () => {
     const ids = STICKER_PACKS.flatMap((p) => p.items.map((s) => s.id));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(STICKER_PACKS.map((p) => p.name)).toEqual(["Аялал", "Шинэ жилийн бэлэг", "Шинэ жилийн баяр", "Тэмдэг"]);
+    expect(STICKER_PACKS.map((p) => p.name)).toEqual(["Аялал", "Төрсөн өдөр", "Тэмдэг", "Шинэ жил", "Цагаан сар"]);
     for (const p of STICKER_PACKS) expect(p.items.length).toBeGreaterThanOrEqual(6);
     expect(stickerDef("tree")?.svg).toContain("<polygon");
     expect(stickerDef("nope")).toBeUndefined();
@@ -86,7 +86,7 @@ describe("stickers", () => {
     const h2 = record(h, b, styleSticker(b, "s", { size: 200 }, 2), 3);
     expect(h2.entries[0].label).toBe("«Цасан хүн» sticker-ийн хэмжээ 200");
     const box = buildLayout(
-      { days: [], tags: [], notes: [], tables: [], docs: [], texts: [], stickers: [{ ...b.stickers.s, rot: 20 }], folders: [], frames: [], card: null, todayKey: "", dark: false },
+      { days: [], tags: [], notes: [], tables: [], docs: [], texts: [], stickers: [{ ...b.stickers.s, rot: 20 }], maps: [], folders: [], frames: [], card: null, todayKey: "", dark: false },
       new Map(),
     )[0];
     expect(box).toMatchObject({ key: "stickers:s", label: "Цасан хүн" });

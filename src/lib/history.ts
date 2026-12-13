@@ -12,7 +12,7 @@ import { shortDate, weekdayName } from "./date";
 import { colName } from "./formula";
 import { plainText } from "./richtext";
 import { docTitle } from "./html";
-import type { BoardData, DayNote, DocPage, FolderItem, Frame, Item, Link, PlainNote, StickerItem, TableNote, TagNote, TextItem } from "./types";
+import type { BoardData, DayNote, DocPage, FolderItem, Frame, Item, Link, MapItem, PlainNote, StickerItem, TableNote, TagNote, TextItem } from "./types";
 import { stickerName } from "./stickers";
 
 export const HISTORY_DAYS = 7;
@@ -21,9 +21,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const MERGE_MS = 2 * 60 * 1000;
 const MAX_ENTRIES = 3000;
 
-type Coll = "days" | "tags" | "tables" | "notes" | "docs" | "texts" | "stickers" | "frames" | "folders" | "links";
-const COLLS: Coll[] = ["days", "tags", "tables", "notes", "docs", "texts", "stickers", "frames", "folders", "links"];
-type Obj = DayNote | TagNote | TableNote | PlainNote | DocPage | TextItem | StickerItem | Frame | FolderItem | Link;
+type Coll = "days" | "tags" | "tables" | "notes" | "docs" | "texts" | "stickers" | "maps" | "frames" | "folders" | "links";
+const COLLS: Coll[] = ["days", "tags", "tables", "notes", "docs", "texts", "stickers", "maps", "frames", "folders", "links"];
+type Obj = DayNote | TagNote | TableNote | PlainNote | DocPage | TextItem | StickerItem | MapItem | Frame | FolderItem | Link;
 
 /** Board-ын бүх цуглуулгыг шинэ объект болгож хуулна (дотор нь өөрчлөхөд) */
 const cloneColls = (b: BoardData): BoardData => ({
@@ -35,6 +35,7 @@ const cloneColls = (b: BoardData): BoardData => ({
   docs: { ...b.docs },
   texts: { ...b.texts },
   stickers: { ...b.stickers },
+  maps: { ...b.maps },
   frames: { ...b.frames },
   folders: { ...b.folders },
   links: { ...b.links },
@@ -129,6 +130,7 @@ function whereOf(c: Coll, o: Obj): string {
   if (c === "docs") return "Word хуудас";
   if (c === "texts") return "Бичвэр";
   if (c === "stickers") return "Sticker";
+  if (c === "maps") return (o as MapItem).title || "Газрын зураг";
   if (c === "folders") return (o as FolderItem).name;
   if (c === "links") return "Холбох зураас";
   return (o as Frame).name || "Нэргүй хүрээ";
@@ -230,6 +232,7 @@ function partsFor(c: Coll, b: Obj | undefined, a: Obj | undefined): Part[] {
     if (c === "docs") return [{ text: `«${short(docTitle((b as DocPage).html))}» хуудас устгагдлаа`, edit: false }];
     if (c === "texts") return [{ text: `«${short((b as TextItem).text.split("\n")[0])}» бичвэр устгагдлаа`, edit: false }];
     if (c === "stickers") return [{ text: `«${stickerName((b as StickerItem).kind)}» sticker устгагдлаа`, edit: false }];
+    if (c === "maps") return [{ text: `«${short((b as MapItem).title, 24)}» газрын зураг устгагдлаа`, edit: false }];
     return [{ text: `«${short((b as Frame).name || "Нэргүй", 24)}» хүрээ устгагдлаа`, edit: false }];
   }
   if (!a) return [];
@@ -261,6 +264,32 @@ function partsFor(c: Coll, b: Obj | undefined, a: Obj | undefined): Part[] {
     if (tb.color !== ta.color) parts.push({ text: "Бичвэрийн өнгө солигдлоо", edit: false });
     if (tb.size !== ta.size) parts.push({ text: `Бичвэрийн хэмжээ ${ta.size}`, edit: false });
     if (!!tb.bold !== !!ta.bold) parts.push({ text: ta.bold ? "Бичвэрийг тод болголоо" : "Тод хэлбэрийг авлаа", edit: false });
+    return parts;
+  }
+  if (c === "maps") {
+    const ma = a as MapItem;
+    const mb = b as MapItem | undefined;
+    if (!mb) return [{ text: `«${short(ma.title, 24)}» газрын зураг нэмэгдлээ`, edit: false }];
+    const parts: Part[] = [];
+    const unit = ma.kind === "mongolia" ? "аймаг" : "улс";
+    const added = ma.visited.filter((r) => !mb.visited.includes(r)).length;
+    const gone = mb.visited.filter((r) => !ma.visited.includes(r)).length;
+    if (added) parts.push({ text: `Очсон ${unit} +${added} (нийт ${ma.visited.length})`, edit: true });
+    if (gone) parts.push({ text: `Очсон ${unit} −${gone} (нийт ${ma.visited.length})`, edit: true });
+    const before = new Map(mb.pins.map((p) => [p.id, p]));
+    const now = new Set(ma.pins.map((p) => p.id));
+    for (const p of ma.pins) {
+      const o = before.get(p.id);
+      if (!o) parts.push({ text: `«${short(p.name || "Цэг", 24)}» цэг нэмэгдлээ`, edit: true });
+      else if (o.name !== p.name) parts.push({ text: `Цэгийн нэр «${short(p.name || "Цэг", 24)}»`, edit: true });
+      else if ((o.date ?? "") !== (p.date ?? "")) parts.push({ text: `«${short(p.name || "Цэг", 24)}» огноо ${p.date ?? "—"}`, edit: true });
+      else if (!!o.plan !== !!p.plan) parts.push({ text: p.plan ? `«${short(p.name || "Цэг", 24)}» — очих газар` : `«${short(p.name || "Цэг", 24)}» — очсон`, edit: false });
+    }
+    for (const p of mb.pins) if (!now.has(p.id)) parts.push({ text: `«${short(p.name || "Цэг", 24)}» цэг устгагдлаа`, edit: false });
+    if (!parts.length && ma.pins.map((p) => p.id).join() !== mb.pins.map((p) => p.id).join()) parts.push({ text: "Маршрутын дараалал өөрчлөгдлөө", edit: true });
+    if (ma.title !== mb.title) parts.push({ text: `Газрын зургийн нэр «${short(ma.title, 24)}»`, edit: true });
+    if ((ma.paint ?? true) !== (mb.paint ?? true)) parts.push({ text: ma.paint === false ? "Будалтыг нууллаа" : "Будалт харууллаа", edit: false });
+    if (ma.route !== mb.route) parts.push({ text: ma.route ? "Маршрут харууллаа" : "Маршрутыг нууллаа", edit: false });
     return parts;
   }
   if (c === "stickers") {
@@ -484,7 +513,7 @@ export function restoreEntry(board: BoardData, hist: HistoryData, entryId: strin
 }
 
 /** Буцаахад гаргаж харуулах note (хүрээ биш) */
-export function entryTarget(e: HistoryEntry): { kind: "days" | "tags" | "tables" | "notes" | "folders" | "docs" | "texts" | "stickers"; id: string } | null {
+export function entryTarget(e: HistoryEntry): { kind: "days" | "tags" | "tables" | "notes" | "folders" | "docs" | "texts" | "stickers" | "maps"; id: string } | null {
   for (const key of Object.keys(e.before)) {
     const [c, id] = split(key);
     if (c !== "frames" && c !== "links") return { kind: c, id };

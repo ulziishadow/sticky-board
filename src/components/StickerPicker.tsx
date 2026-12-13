@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { STICKER_DEFAULT, STICKER_PACKS } from "../lib/stickers";
 import { StickerArt } from "./StickerCard";
+import { MapThumb } from "./MapCard";
+import { MAP_KINDS } from "../lib/maps";
 import { XIcon } from "./icons";
 
 interface Props {
@@ -19,7 +21,7 @@ export function StickerPicker({ zoom, onPick, onDrop, onClose }: Props) {
   const [tab, setTab] = useState(() => {
     try {
       const t = window.localStorage.getItem(TAB_KEY);
-      return STICKER_PACKS.some((p) => p.id === t) ? (t as string) : STICKER_PACKS[0].id;
+      return t === "maps" || STICKER_PACKS.some((p) => p.id === t) ? (t as string) : STICKER_PACKS[0].id;
     } catch {
       return STICKER_PACKS[0].id;
     }
@@ -104,7 +106,29 @@ export function StickerPicker({ zoom, onPick, onDrop, onClose }: Props) {
               {p.name}
             </button>
           ))}
+          <button type="button" role="tab" className="sp-tab-map" aria-selected={tab === "maps"} onClick={() => setTab("maps")}>
+            Газрын зураг
+          </button>
         </div>
+        {tab === "maps" ? (
+          <div className="sp-maps" role="tabpanel" aria-label="Газрын зураг">
+            {MAP_KINDS.map((k) => (
+              <button
+                key={k.kind}
+                type="button"
+                className="sp-item sp-map"
+                aria-label={k.name}
+                title={k.name}
+                onPointerDown={press(`map:${k.kind}`)}
+                onClick={(e) => e.detail === 0 && onPick(`map:${k.kind}`)}
+              >
+                <MapThumb kind={k.kind} />
+                <span>{k.name}</span>
+              </button>
+            ))}
+            <p className="sp-note">Очсон улс, аймгаа будаж, цэг тавьж, аяллын маршрутаа зурна.</p>
+          </div>
+        ) : (
         <div className="sp-grid" role="tabpanel" aria-label={pack.name}>
           {pack.items.map((s) => (
             <button key={s.id} type="button" className="sp-item" aria-label={s.name} title={s.name} onPointerDown={press(s.id)} onClick={(e) => e.detail === 0 && onPick(s.id)}>
@@ -113,10 +137,11 @@ export function StickerPicker({ zoom, onPick, onDrop, onClose }: Props) {
             </button>
           ))}
         </div>
+        )}
       </div>
       {ghost && (
         <div className="sp-ghost" style={{ left: ghost.x - g / 2, top: ghost.y - g / 2, width: g, height: g }} aria-hidden="true">
-          <StickerArt kind={ghost.kind} />
+          {ghost.kind.startsWith("map:") ? <MapThumb kind={ghost.kind.slice(4) as "world" | "mongolia"} /> : <StickerArt kind={ghost.kind} />}
         </div>
       )}
     </>
