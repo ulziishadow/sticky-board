@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+from _common import sync_playwright, launch, BASE, OUT, FIX, tool, pdf_info  # noqa: F401
+O = OUT
+res=[]
+def ck(n,c): res.append(("OK " if c else "FAIL ")+n)
+with sync_playwright() as p:
+    b=launch(p)
+    pg=b.new_page(viewport={"width":1280,"height":800}, device_scale_factor=2)
+    errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(BASE); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(400)
+    c=pg.locator("#chat-input")
+    c.fill("#ажил Тайлан бичих"); c.press("Enter"); pg.wait_for_timeout(150)
+    # plain via chat
+    c.fill("#note Худалдааны санаа"); c.press("Enter"); pg.wait_for_timeout(200)
+    plain=pg.locator("section.note.plain")
+    ck("plain from chat", plain.count()==1 and "Худалдааны санаа" in plain.inner_text())
+    ck("no checkbox in plain", plain.get_by_role("checkbox").count()==0)
+    # edit multiline
+    plain.locator(".plain-text").click(); pg.keyboard.press("End"); pg.keyboard.press("Enter"); pg.keyboard.type("Хоёр дахь *мөр*"); pg.keyboard.press("Meta+Enter"); pg.keyboard.press("Control+Enter"); pg.wait_for_timeout(150)
+    ck("multiline saved", plain.locator(".plain-line").count()==2 and plain.locator("strong").inner_text()=="мөр")
+    # plain via menu → auto edit, empty leave → dropped
+    pg.locator(".board-menu-btn").click(); pg.get_by_role("menuitem", name="Энгийн note").click(); pg.wait_for_timeout(200)
+    ck("menu creates editing note", pg.locator("section.note.plain").count()==2 and pg.locator(".plain-input").count()==1)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+    ck("empty new note dropped", pg.locator("section.note.plain").count()==1)
+    pg.locator(".board-menu-btn").click(); pg.get_by_role("menuitem", name="Энгийн note").click(); pg.wait_for_timeout(200)
+    pg.keyboard.type("Утас: 9911 2233"); pg.mouse.click(700,620); pg.wait_for_timeout(150)
+    ck("second note saved", pg.locator("section.note.plain").count()==2)
+    # done on tag and plain → green + badge
+    tag=pg.locator("section.note.tag[aria-label='#ажил']")
+    tag.hover(); tag.locator("[aria-label$='цэс']").first.click(); pg.get_by_role("menuitem", name="Done").click(); pg.wait_for_timeout(200)
+    ck("tag done badge", tag.locator(".done-badge").count()==1)
+    plain.first.hover(); plain.first.locator("[aria-label$='цэс']").first.click(); pg.get_by_role("menuitem", name="Done").click(); pg.wait_for_timeout(200)
+    ck("plain done badge + green", plain.first.locator(".done-badge").count()==1 and "done" in plain.first.get_attribute("class"))
+    c.fill("#table Төсөв"); c.press("Enter"); pg.wait_for_timeout(200)
+    t=pg.locator(".table-note").first; t.hover(); t.locator("[aria-label$='цэс']").first.click(); pg.get_by_role("menuitem", name="Done").click(); pg.wait_for_timeout(200)
+    ck("table done badge", t.locator(".done-badge").count()==1)
+    pg.mouse.move(5,700); pg.wait_for_timeout(300)
+    pg.screenshot(path=O+"feat_board.png")
+    # search: no ⌘K hint; finds plain note
+    ck("no ⌘K hint", pg.locator(".kbd-hint").count()==0)
+    pg.keyboard.press("Control+k"); pg.keyboard.type("9911"); pg.wait_for_timeout(150)
+    ck("search finds plain note", pg.locator(".search-hit").count()==1)
+    pg.keyboard.press("Escape"); pg.keyboard.press("Escape")
+    # hide plain, appears in Done panel
+    p2=pg.locator("section.note.plain").filter(has_text="9911")
+    p2.hover(); p2.locator("[aria-label$='цэс']").first.click(); pg.get_by_role("menuitem", name="Board-оос нуух").click(); pg.wait_for_timeout(150)
+    pg.locator(".done-btn").click(); pg.wait_for_timeout(150)
+    ck("hidden plain in done panel", "Утас: 9911 2233" in pg.locator(".done-panel").inner_text())
+    pg.locator(".done-panel .hidden-row button").last.click(); pg.wait_for_timeout(300)
+    ck("plain shown again", pg.locator("section.note.plain").count()==2)
+    pg.keyboard.press("Escape")
+    # help via menu
+    pg.locator(".board-menu-btn").click(); pg.get_by_role("menuitem", name="Заавар ба товчлол").click(); pg.wait_for_timeout(200)
+    ck("help open", pg.locator(".help").count()==1 and pg.locator(".help-group").count()==4)
+    pg.screenshot(path=O+"help_features.png")
+    pg.get_by_role("tab", name="Товчлол").click(); pg.wait_for_timeout(100)
+    ck("shortcuts listed", pg.locator(".keys li").count()>=25)
+    pg.screenshot(path=O+"help_keys.png")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
+    ck("Esc closes help", pg.locator(".help").count()==0)
+    pg.keyboard.press("Control+Slash"); pg.wait_for_timeout(100)
+    ck("⌘/ opens help", pg.locator(".help").count()==1)
+    pg.mouse.click(20,400); pg.wait_for_timeout(100)
+    ck("backdrop click closes", pg.locator(".help").count()==0)
+    # history labels
+    pg.locator(".board-menu-btn").click(); pg.get_by_role("menuitem", name="Түүх · 7 хоног").click(); pg.wait_for_timeout(200)
+    labels=pg.locator(".history-text p").all_inner_texts(); print(labels[:8])
+    ck("history knows notes", any("note" in l for l in labels))
+    pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    pg.screenshot(path=O+"feat_dark.png")
+    print("\n".join(res)); print("errors", errs)
+    b.close()

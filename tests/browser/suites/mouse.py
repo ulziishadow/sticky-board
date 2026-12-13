@@ -1,0 +1,48 @@
+# -*- coding: utf-8 -*-
+from _common import sync_playwright, launch, BASE, OUT, FIX, tool, pdf_info  # noqa: F401
+res=[]
+def ck(n,c): res.append(("OK " if c else "FAIL ")+n)
+with sync_playwright() as p:
+    b=launch(p)
+    pg=b.new_page(viewport={"width":1440,"height":900}, device_scale_factor=2)
+    errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(BASE); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(400)
+    def near(loc, x, y, tol=4):
+        bb=loc.bounding_box(); return abs(bb["x"]-(x-14))<tol and abs(bb["y"]-(y-14))<tol, (round(bb["x"]),round(bb["y"]))
+    def vp(): return pg.evaluate("JSON.parse(localStorage.getItem('sticky-board')||'{}').viewport")
+    pg.mouse.move(1000,300); pg.wait_for_timeout(50); v0=vp()
+    pg.keyboard.press("Control+Alt+KeyN"); pg.wait_for_timeout(300)
+    print("NOTES", pg.locator("[data-key^='notes:']").count(), pg.evaluate("document.activeElement.className")); note=pg.locator("[data-key^='notes:']")
+    ok,pos=near(note,1000,300); ck(f"⌥⌘N note at mouse {pos}", ok)
+    ck("editing new note", pg.evaluate("document.activeElement.tagName")=="TEXTAREA")
+    pg.keyboard.type("Хулганы дэргэд"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    pg.mouse.move(300,650); pg.keyboard.press("Control+Alt+KeyT"); pg.wait_for_timeout(300)
+    t=pg.locator("[data-key^='tables:']"); ok,pos=near(t,300,650); ck(f"⌥⌘T table at mouse {pos}", ok)
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(150); pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+    pg.mouse.move(700,180); pg.keyboard.press("Control+Shift+KeyN"); pg.wait_for_timeout(300)
+    f=pg.locator(".folder-card"); ok,pos=near(f,700,180); ck(f"⇧⌘N folder at mouse {pos}", ok)
+    pg.keyboard.type("Ф"); pg.keyboard.press("Enter"); pg.wait_for_timeout(150)
+    # zoomed out
+    pg.keyboard.press("Control+Minus"); pg.keyboard.press("Control+Minus"); pg.wait_for_timeout(300)
+    pg.mouse.move(1150,420); pg.wait_for_timeout(50)
+    v1=vp()
+    pg.keyboard.press("Control+Alt+KeyP"); pg.wait_for_timeout(400)
+    d=pg.locator("section.doc-page"); ok,pos=near(d,1150,420); ck(f"⌥⌘P page at mouse when zoomed {pos}", ok)
+    pg.wait_for_timeout(300)
+    ck("view not panned", vp()==v1)
+    ck("page in edit mode", pg.locator(".doc-toolbar").count()==1)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
+    # mouse over chat bar → old placement
+    pg.mouse.move(720,870); pg.keyboard.press("Control+Alt+KeyN"); pg.wait_for_timeout(300)
+    n2=pg.locator("[data-key^='notes:']").nth(1).bounding_box()
+    ck(f"over chat → default spot (not under chat) {round(n2['y'])}", n2["y"]<700)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    # menu still old way
+    pg.keyboard.press("Control+Digit0"); pg.wait_for_timeout(300)
+    pg.mouse.move(1300,700)
+    pg.locator(".board-menu-btn").click(); pg.get_by_role("menuitem", name="Энгийн note").click(); pg.wait_for_timeout(300)
+    n3=pg.locator("[data-key^='notes:']").last.bounding_box()
+    ck(f"menu → default spot, not mouse ({round(n3['x'])},{round(n3['y'])})", abs(n3["x"]-1286)>100)
+    ck("no errors "+str(errs[:2]), not errs)
+    b.close()
+for r in res: print(r)
