@@ -5,42 +5,22 @@ import { STICKER_MAX, STICKER_MIN, stickerDef } from "../lib/stickers";
 import type { StickerItem } from "../lib/types";
 import { MoveIcon, TrashIcon } from "./icons";
 
-/** Sticker-ийн зураг (цагаан хүрээтэй). Сонгох самбарт ч ашиглана */
+/**
+ * Sticker-ийн зураг. Цагаан хүрээ, сүүдэр нь SVG шүүлтүүр биш — ижил зургийг зузаан
+ * цагаан зураасаар дахин зурсан энгийн дүрс (CSS: .st-cut, .st-shadow). Шүүлтүүр нь
+ * board гүйлгэх, томруулах бүрд дахин тооцоологддог тул олон sticker-тэй үед гацаадаг.
+ */
 export const StickerArt = memo(function StickerArt({ kind, flip }: { kind: string; flip?: boolean }) {
   const def = stickerDef(kind);
+  const html = { __html: def?.svg ?? '<circle cx="50" cy="50" r="40" fill="#ddd"/>' };
   return (
     <svg className="sticker-svg" viewBox="0 0 100 100" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
-      {def ? <g filter="url(#sb-diecut)" dangerouslySetInnerHTML={{ __html: def.svg }} /> : <circle cx="50" cy="50" r="40" fill="#ddd" />}
+      <g className="st-shadow" transform="translate(0 2.6)" dangerouslySetInnerHTML={html} />
+      <g className="st-cut" dangerouslySetInnerHTML={html} />
+      <g dangerouslySetInnerHTML={html} />
     </svg>
   );
 });
-
-/** Цагаан хүрээний шүүлтүүр: апп-д нэг удаа */
-export function StickerDefs() {
-  return (
-    <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
-      <filter id="sb-diecut" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
-        <feMorphology in="SourceAlpha" operator="dilate" radius="3.4" result="d" />
-        <feFlood floodColor="#fff" />
-        <feComposite in2="d" operator="in" result="o" />
-        <feMerge>
-          <feMergeNode in="o" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
-      {/* Монголын газрын зураг: хилээ дагасан зузаан цагаан хүрээ (1000 өргөнтэй координатад) */}
-      <filter id="sb-diecut-map" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-        <feMorphology in="SourceAlpha" operator="dilate" radius="11" result="d" />
-        <feFlood floodColor="#fff" />
-        <feComposite in2="d" operator="in" result="o" />
-        <feMerge>
-          <feMergeNode in="o" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
-    </svg>
-  );
-}
 
 interface Props {
   sticker: StickerItem;

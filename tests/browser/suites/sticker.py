@@ -39,7 +39,7 @@ with sync_playwright() as p:
     ck(f"saved kind/size ({st[0]['kind']}, {st[0]['size']}, rot {st[0]['rot']})", len(st)==1 and st[0]["kind"]=="tree" and st[0]["size"]==128 and -8<=st[0]["rot"]<=8)
     bb=S().first.bounding_box(); cx=bb["x"]+bb["width"]/2; cy=bb["y"]+bb["height"]/2
     ck(f"near view center ({cx:.0f},{cy:.0f})", abs(cx-720)<60 and abs(cy-400)<120)
-    ck("die-cut filter defined once", pg.locator("filter#sb-diecut").count()==1)
+    ck("outline without SVG filters (fast)", pg.locator(".sticker .st-cut").count()==1 and pg.locator("filter").count()==0)
     # 3. drag from picker to board
     src=pg.get_by_label("Цасан хүн", exact=True).bounding_box()
     pg.mouse.move(src["x"]+src["width"]/2, src["y"]+30); pg.mouse.down()

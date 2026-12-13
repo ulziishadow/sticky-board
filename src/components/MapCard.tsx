@@ -47,6 +47,19 @@ export const Regions = memo(function Regions({ data, visited, labels, hover }: {
   );
 });
 
+/** Монголын хилийг дагасан цагаан хүрээ, сүүдэр (шүүлтүүргүй — аймгуудыг зузаан зураасаар дахин зурна) */
+export const Silhouette = memo(function Silhouette({ data }: { data: MapData }) {
+  const paths = data.regions.map((r) => <path key={r.id} d={r.d} />);
+  return (
+    <>
+      <g className="map-cut-shadow" transform="translate(0 7)">
+        {paths}
+      </g>
+      <g className="map-cut">{paths}</g>
+    </>
+  );
+});
+
 /** Маршрут ба зогсоолууд. scale — зогсоолын хэмжээ (өгөгдлийн нэгжээр) */
 export function RouteLayer(p: {
   pins: MapPin[];
@@ -115,7 +128,8 @@ export function MapThumb({ kind }: { kind: MapKind }) {
   return (
     <svg className={`map-thumb k-${kind}`} viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} aria-hidden="true">
       {kind === "world" && <rect x={v.x} y={v.y} width={v.w} height={v.h} rx={40} fill="#cfe8f7" />}
-      <g filter={kind === "mongolia" ? "url(#sb-diecut-map)" : undefined}>{data && <Regions data={data} visited="" labels={false} />}</g>
+      {data && kind === "mongolia" && <Silhouette data={data} />}
+      {data && <Regions data={data} visited="" labels={false} />}
     </svg>
   );
 }
@@ -236,9 +250,8 @@ export function MapCard(p: Props) {
       <div className="map-art" style={{ height: artH }} role="img" aria-label={`${m.title}: ${statsText(m, data)}`} title={selected ? undefined : "Дарж сонгох · давхар дарж засах · чирж зөөх"} onDoubleClick={p.onOpen} {...handleProps}>
         <svg className="map-svg" viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} preserveAspectRatio="none">
           {m.kind === "world" && <rect className="map-sea" x={v.x} y={v.y} width={v.w} height={v.h} rx={30} />}
-          <g filter={m.kind === "mongolia" ? "url(#sb-diecut-map)" : undefined}>
-            {data ? <Regions data={data} visited={m.paint === false ? "" : m.visited.join(",")} labels={m.kind === "mongolia"} /> : null}
-          </g>
+          {data && m.kind === "mongolia" && <Silhouette data={data} />}
+          {data ? <Regions data={data} visited={m.paint === false ? "" : m.visited.join(",")} labels={m.kind === "mongolia"} /> : null}
           <RouteLayer pins={m.pins} route={m.route} scale={Math.min(2.4, Math.max(0.9, pinScale))} />
         </svg>
         {!data && <div className="map-loading">Газрын зураг ачаалж байна…</div>}

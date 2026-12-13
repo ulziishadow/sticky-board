@@ -33,7 +33,7 @@ import {
   TrashIcon,
 } from "./components/icons";
 import { TemplatePanel } from "./components/TemplatePanel";
-import { StickerCard, StickerDefs } from "./components/StickerCard";
+import { StickerCard } from "./components/StickerCard";
 import { StickerPicker } from "./components/StickerPicker";
 import { STICKER_DEFAULT, stickerName } from "./lib/stickers";
 import { MapCard } from "./components/MapCard";
@@ -2344,7 +2344,6 @@ export default function App() {
         </div>
       </main>
       {showHelp && !privacy && <HelpPanel initialTab={showHelp} onClose={() => setShowHelp(false)} />}
-      <StickerDefs />
       {showStickers && !privacy && board && (
         <StickerPicker
           zoom={vp.zoom}

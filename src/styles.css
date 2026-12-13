@@ -4688,18 +4688,44 @@ kbd {
   width: 100%;
   height: 100%;
   overflow: visible;
-  /* Наалт шиг: зөөлөн сүүдэр */
-  filter: drop-shadow(0 1px 1.5px rgba(var(--shadow-rgb), 0.22)) drop-shadow(0 6px 10px rgba(var(--shadow-rgb), 0.14));
-  transition: filter 0.15s ease;
   pointer-events: none;
 }
 
-.sticker:not(.selected) .sticker-art:hover .sticker-svg {
-  filter: drop-shadow(0 2px 2px rgba(var(--shadow-rgb), 0.24)) drop-shadow(0 10px 16px rgba(var(--shadow-rgb), 0.2));
+/*
+ * Цагаан хүрээ ба сүүдэр: ижил зургийг зузаан зураасаар (шүүлтүүргүй — хурдан).
+ * CSS нь SVG-ийн fill/stroke шинжийг давна.
+ */
+.st-cut *,
+.st-shadow * {
+  fill: #fff !important;
+  stroke: #fff !important;
+  stroke-width: 7px !important;
+  stroke-linejoin: round !important;
+  stroke-linecap: round !important;
+  stroke-dasharray: none !important;
+  opacity: 1 !important;
 }
 
-.sticker.lifted .sticker-svg {
-  filter: drop-shadow(0 4px 4px rgba(var(--shadow-rgb), 0.2)) drop-shadow(0 16px 24px rgba(var(--shadow-rgb), 0.28));
+.st-shadow {
+  opacity: 0.16;
+}
+
+.st-shadow * {
+  fill: #000 !important;
+  stroke: #000 !important;
+}
+
+/* Анхнаасаа дотор нь будаагүй (зөвхөн зураас) дүрс хоосон хэвээр */
+.st-cut [fill="none"],
+.st-cut [fill="none"] *,
+.st-shadow [fill="none"],
+.st-shadow [fill="none"] * {
+  fill: none !important;
+}
+
+.sticker.lifted .st-shadow {
+  opacity: 0.24;
+  transform: translate(0, 5px);
 }
 
 /* Шинээр наасан: бага зэрэг үсэрч орно */
@@ -4878,7 +4904,6 @@ kbd {
 .sp-item .sticker-svg {
   width: 58px;
   height: 58px;
-  filter: drop-shadow(0 1px 1.5px rgba(var(--shadow-rgb), 0.2)) drop-shadow(0 4px 6px rgba(var(--shadow-rgb), 0.12));
   transition: transform 0.15s ease;
 }
 
@@ -4901,8 +4926,8 @@ kbd {
   opacity: 0.9;
 }
 
-.sp-ghost .sticker-svg {
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.3));
+.sp-ghost .st-shadow {
+  opacity: 0.25;
 }
 
 /* ---------- Газрын зураг ---------- */
@@ -4944,13 +4969,34 @@ kbd {
   fill: #cfe8f7;
 }
 
-/* Монгол: хилээ дагасан цагаан хүрээ (шүүлтүүр) + сүүдэр */
-.map-item.k-mongolia .map-svg {
-  filter: drop-shadow(0 2px 2px rgba(var(--shadow-rgb), 0.18)) drop-shadow(0 12px 18px rgba(var(--shadow-rgb), 0.16));
+/* Монгол: хилээ дагасан цагаан хүрээ, сүүдэр — аймгуудыг зузаан зураасаар (шүүлтүүргүй) */
+.map-cut path,
+.map-cut-shadow path {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 22px;
+  stroke-linejoin: round;
 }
 
-.map-item.selected.k-mongolia .map-svg {
-  filter: drop-shadow(0 0 0 var(--sel)) drop-shadow(0 0 1.5px var(--sel)) drop-shadow(0 12px 18px rgba(var(--shadow-rgb), 0.16));
+.map-cut-shadow {
+  opacity: 0.13;
+}
+
+.map-cut-shadow path {
+  fill: #000;
+  stroke: #000;
+}
+
+/* Сонгогдсон: хүрээ нь цэнхэр */
+.map-item.selected .map-cut-shadow {
+  opacity: 1;
+  transform: none;
+}
+
+.map-item.selected .map-cut-shadow path {
+  fill: var(--sel);
+  stroke: var(--sel);
+  stroke-width: 30px;
 }
 
 .map-region {
@@ -5761,7 +5807,6 @@ kbd {
   width: 100%;
   height: auto;
   max-height: 150px;
-  filter: drop-shadow(0 1px 2px rgba(var(--shadow-rgb), 0.18));
 }
 
 .sp-map {
